@@ -433,8 +433,6 @@
   var SEASON_HEADING = '2027 Event Schedule';
   var SEASON_INTRO =
     'All events are Saturdays, with a Friday–Saturday anniversary weekend.';
-  var SEASON_SIGNUP =
-    'Event details and sign-ups go up on the Games page as each date opens.';
   var SEASON_DATES = [
     { mon: 'JAN', dd: '9', day: 'SAT', title: 'Open Play' },
     { mon: 'JAN', dd: '30', day: 'SAT', title: 'Open Play' },
@@ -1675,7 +1673,6 @@
     var copy = el('div');
     copy.appendChild(el('div', 'tag tag-o', '// Event details & sign-ups'));
     copy.appendChild(el('h3', 'cond', 'Ready to play?'));
-    copy.appendChild(el('p', null, SEASON_SIGNUP));
     cta.appendChild(copy);
     // A button, not a link: the Games page is React state, reached by clicking
     // its nav item (see the click handler below).

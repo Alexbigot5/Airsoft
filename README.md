@@ -8,7 +8,8 @@ as **read-only** — the Worker serves it and injects two scripts and a styleshe
 that carry every change made to it since: the real game-day schedule, the map,
 the Instagram and Discord links, the waiver call-to-action, the home-page
 gallery, the logo in the nav, a mobile menu, the field's real contact details,
-and a Private Parties & Birthdays page in place of its mock Book page.
+a Private Parties & Birthdays page in place of its mock Book page, and a
+Schedule page (`/#schedule`) with the season's dates, which the bundle never had.
 Everything under `src/`, `public/` and `migrations/` is the part you maintain.
 
 ## What it does

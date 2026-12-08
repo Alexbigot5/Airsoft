@@ -13,6 +13,7 @@
  *   - a working navigation menu on phones
  *   - copy with no em dashes in it, the bundle's own included
  *   - the Private Parties & Birthdays page, where the mock Book page was
+ *   - a Schedule page with the season's dates, which the bundle never had
  *
  * It also corrects what the export made up: the field's phone number, address
  * and email, its "open Sat + Sun" status, its 40-acre Woodland field, and the
@@ -407,6 +408,50 @@
     'One open play day, and everyone is welcome. Games run rain or shine.';
 
   var SCHEDULE_DISCLAIMER = 'Dates subject to change due to weather or field conditions.';
+
+  /**
+   * The Schedule page: the season's dates at a glance, and the only place to
+   * edit them. Taken from the field's 2027 schedule flyer.
+   *
+   * This is a different list from EVENTS on purpose. EVENTS is the game days
+   * open for sign-up, each with its own registration form; this is the season
+   * calendar, announced before any of its days has a form, times or prices. A
+   * date moves into EVENTS when its sign-up opens, and stays here too.
+   *
+   * Every date is its own row (the flyer pairs dates by month to fit one
+   * poster). `day` is written out rather than computed so the page cannot
+   * disagree with the flyer over a time zone; `highlight` draws the row in the
+   * field's orange, the way the flyer sets off the anniversary weekend.
+   *
+   * The bundle has no page for this, so unlike the party page it does not take
+   * one over: enhanceSchedulePage() adds its own nav item and page beside the
+   * bundle's, and shows one or the other. See there for how.
+   */
+  var SEASON_NAV_LABEL = 'Schedule';
+  var SEASON_HASH = '#schedule';
+  var SEASON_EYEBROW = 'January – May';
+  var SEASON_HEADING = '2027 Event Schedule';
+  var SEASON_INTRO =
+    'All events are Saturdays, with a Friday–Saturday anniversary weekend.';
+  var SEASON_SIGNUP =
+    'Event details and sign-ups go up on the Games page as each date opens.';
+  var SEASON_DATES = [
+    { mon: 'JAN', dd: '9', day: 'SAT', title: 'Open Play' },
+    { mon: 'JAN', dd: '30', day: 'SAT', title: 'Open Play' },
+    { mon: 'FEB', dd: '13', day: 'SAT', title: 'Open Play' },
+    { mon: 'FEB', dd: '27', day: 'SAT', title: 'Open Play' },
+    { mon: 'MAR', dd: '13', day: 'SAT', title: 'Open Play' },
+    { mon: 'APR', dd: '3', day: 'SAT', title: 'Open Play' },
+    { mon: 'APR', dd: '24', day: 'SAT', title: 'Open Play' },
+    {
+      mon: 'MAY',
+      dd: '21–22',
+      day: 'FRI–SAT',
+      title: 'One-Year Anniversary',
+      note: 'Two-day event',
+      highlight: true,
+    },
+  ];
 
   /**
    * The Private Parties & Birthdays page, and the only place to edit it.
@@ -1562,6 +1607,143 @@
   }
 
   // -------------------------------------------------------------------------
+  // The Schedule page: a page the bundle never had
+  // -------------------------------------------------------------------------
+
+  /*
+   * The bundle's pages are React state, not URLs, and it has no slot for a page
+   * it was not built with. So this one lives beside them: a nav button of ours
+   * in the bundle's nav bar, and a page of ours as a sibling of the bundle's
+   * own, between `.nav` and `.footer`. While it is showing, `cr-season-on` on
+   * <html> hides the bundle's page (see site-enhance.css) and nothing in React
+   * changes, which is why any of the bundle's own navigation -- a nav item, the
+   * brand, a footer link, the Reserve button -- only has to drop that class for
+   * its page to be back, even the page that was already current underneath.
+   *
+   * `#schedule` in the address bar opens it directly, so the page can be
+   * linked to; it is kept in step with replaceState rather than new history
+   * entries, the same as the bundle's own pages, which leave none.
+   */
+  var seasonOn = window.location.hash === SEASON_HASH;
+
+  function showSeason(on) {
+    seasonOn = on;
+    var url = window.location.pathname + window.location.search + (on ? SEASON_HASH : '');
+    if (window.location.hash !== (on ? SEASON_HASH : '')) {
+      window.history.replaceState(window.history.state, '', url);
+    }
+    if (on) window.scrollTo(0, 0);
+    schedule();
+  }
+
+  function seasonRow(date) {
+    var row = el('div', 'cr-event cr-season-row' + (date.highlight ? ' cr-season-hl' : ''));
+
+    var when = el('div', 'gdate');
+    when.appendChild(el('div', 'tag', date.mon));
+    when.appendChild(el('div', 'gday', date.dd));
+    when.appendChild(el('div', 'tag', date.day));
+    row.appendChild(when);
+
+    var body = el('div');
+    body.appendChild(el('h3', 'cond cr-event-title', date.title));
+    if (date.note) body.appendChild(el('div', 'tag cr-season-note', date.note));
+    row.appendChild(body);
+
+    return row;
+  }
+
+  function seasonPage() {
+    var page = el('div', 'cr-season');
+
+    var head = el('div', 'corner cr-season-head');
+    var headWrap = el('div', 'wrap');
+    headWrap.appendChild(eyebrow(SEASON_EYEBROW));
+    headWrap.appendChild(el('h1', 'display cr-season-h1', SEASON_HEADING));
+    headWrap.appendChild(el('p', 'cr-season-intro', SEASON_INTRO));
+    head.appendChild(headWrap);
+    page.appendChild(head);
+
+    var section = el('div', 'sec');
+    var wrap = el('div', 'wrap');
+    var list = el('div', 'cr-season-list');
+    for (var i = 0; i < SEASON_DATES.length; i++) list.appendChild(seasonRow(SEASON_DATES[i]));
+    wrap.appendChild(list);
+    wrap.appendChild(el('p', 'cr-disclaimer', SCHEDULE_DISCLAIMER));
+
+    var cta = el('div', 'cr-waiver-cta corner cr-season-cta');
+    var copy = el('div');
+    copy.appendChild(el('div', 'tag tag-o', '// Event details & sign-ups'));
+    copy.appendChild(el('h3', 'cond', 'Ready to play?'));
+    copy.appendChild(el('p', null, SEASON_SIGNUP));
+    cta.appendChild(copy);
+    // A button, not a link: the Games page is React state, reached by clicking
+    // its nav item (see the click handler below).
+    var games = el('button', 'btn cr-season-games', 'See upcoming games →');
+    games.type = 'button';
+    cta.appendChild(games);
+    wrap.appendChild(cta);
+
+    section.appendChild(wrap);
+    page.appendChild(section);
+    return page;
+  }
+
+  function enhanceSchedulePage() {
+    setClass(document.documentElement, 'cr-season-on', seasonOn);
+
+    var links = document.querySelector('.navlinks');
+    if (links) {
+      var item = links.querySelector('.cr-nav-season');
+      if (!item) {
+        item = el('button', 'nav-link cr-nav-season', SEASON_NAV_LABEL);
+        item.type = 'button';
+        // By text over every button, not .nav-link: on the first pass the
+        // bundle's buttons can still carry their template class ("{{ nGames }}").
+        var games = findByText(links, 'button', 'games');
+        links.insertBefore(item, games ? games.nextSibling : null);
+      }
+      setClass(item, 'on', seasonOn);
+    }
+
+    // Only once the runtime has rendered: before that, `.nav` sits in the
+    // `<x-dc>` template, and a page put there would be swept into it.
+    var nav = document.querySelector('.nav');
+    var host = nav ? nav.parentElement : null;
+    if (!host || (host.tagName || '').indexOf('-') !== -1) return;
+    for (var i = 0; i < host.children.length; i++) {
+      if (host.children[i].classList.contains('cr-season')) return;
+    }
+    host.insertBefore(seasonPage(), nav.nextSibling);
+  }
+
+  document.addEventListener('click', function (event) {
+    var target = event.target;
+    if (!target || !target.closest) return;
+
+    if (target.closest('.cr-nav-season')) {
+      event.preventDefault();
+      showSeason(true);
+      return;
+    }
+
+    if (target.closest('.cr-season-games')) {
+      event.preventDefault();
+      showSeason(false);
+      activateNav('Games');
+      return;
+    }
+
+    if (seasonOn && target.closest('.navlinks .nav-link, .navrow .brand, .navrow > .btn, .footlink')) {
+      showSeason(false);
+    }
+  });
+
+  window.addEventListener('hashchange', function () {
+    showSeason(window.location.hash === SEASON_HASH);
+  });
+
+  // -------------------------------------------------------------------------
   // Taken off the site: the safety brief, and four FAQ entries
   // -------------------------------------------------------------------------
 
@@ -1811,10 +1993,12 @@
 
     // Mirrors whatever the bundle currently has in its (hidden) nav bar.
     var links = document.querySelectorAll('.navlinks .nav-link');
+    // While the Schedule page shows, the bundle's own item for the page under
+    // it still carries .on; ours is the current one.
     for (var i = 0; i < links.length; i++) {
-      panel.appendChild(
-        menuItem(links[i].textContent, links[i].className.indexOf('on') !== -1),
-      );
+      var isOurs = links[i].classList.contains('cr-nav-season');
+      var current = seasonOn ? isOurs : links[i].classList.contains('on') && !isOurs;
+      panel.appendChild(menuItem(links[i].textContent, current));
     }
 
     panel.appendChild(menuLink('Sign liability waiver', WAIVER_URL, 'cr-menu-cta'));
@@ -2004,6 +2188,7 @@
       enhanceGamesPage();
       enhanceGames();
       enhancePartyPage();
+      enhanceSchedulePage();
       rewriteEmDashes();
     } catch (err) {
       // A broken enhancement must not take the page down with it.

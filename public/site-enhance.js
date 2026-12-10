@@ -53,7 +53,7 @@
   var INSTAGRAM_URL = 'https://www.instagram.com/coyote__ridge/';
   var INSTAGRAM_HANDLE = '@coyote__ridge';
   var DISCORD_URL = 'https://discord.com/invite/k8CXcKvjGg';
-  var FIELD_ADDRESS = '84562 Territorial Hwy, Eugene, OR';
+  var FIELD_ADDRESS = '84572 Territorial Hwy, Eugene, OR';
   var FIELD_PHONE = '541-799-6823';
   var FIELD_PHONE_HREF = 'tel:+15417996823';
   var FIELD_EMAIL = 'coyoteridgeairsoft@gmail.com';
@@ -103,7 +103,7 @@
 
   /**
    * The size chip on the Woodland card, under "The battleground" on the home
-   * page. The export sized its invented field at 40 acres; Coyote Ridge is 3.5.
+   * page. The export sized its invented field at 40 acres; Coyote Ridge is 4.5.
    *
    * Matched on the chip's text rather than its position, so the type chip beside
    * it can never be overwritten by mistake -- and, like every other match on the
@@ -111,7 +111,7 @@
    * comes back.
    */
   var BUNDLE_FIELD_SIZE = '40 acres';
-  var FIELD_SIZE = '3.5 ACRES';
+  var FIELD_SIZE = '4.5 ACRES';
 
   /**
    * The game days, and the only place to edit them. Each `url` is that day's
@@ -397,8 +397,7 @@
   var GALLERY_EYEBROW = '01 / Field gallery';
   var GALLERY_HEADING = 'Shots from game day';
   var GALLERY_INTRO =
-    'Every photo here is from a Coyote Ridge game day: the terrain, the ' +
-    'structures and the players who show up for them.';
+    'Every photo is from a Coyote Ridge event.';
 
   /* Counts what is in EVENTS, so it is rewritten whenever that list changes.
      There is no gates line: the day's gate runs 12:00-1:00 PM for a 1:45 PM
@@ -413,10 +412,15 @@
    * The Schedule page: the season's dates at a glance, and the only place to
    * edit them. Taken from the field's 2027 schedule flyer.
    *
-   * This is a different list from EVENTS on purpose. EVENTS is the game days
-   * open for sign-up, each with its own registration form; this is the season
-   * calendar, announced before any of its days has a form, times or prices. A
-   * date moves into EVENTS when its sign-up opens, and stays here too.
+   * This is a different list from EVENTS on purpose. EVENTS is the Games
+   * page's next few game days; this is the whole season. Every date here has
+   * its own registration form (`url`, behind its Book now button), and its
+   * times and prices are copied from that form -- change one and check the
+   * other. A date can be in both lists.
+   *
+   * Open play days take the PRICING prices with their own early-bird cut-off
+   * (`earlyBy`); `pricing` replaces them for a day priced differently, the
+   * same as in EVENTS. `time`, `chips` and `schedule` work as they do there.
    *
    * Every date is its own row (the flyer pairs dates by month to fit one
    * poster). `day` is written out rather than computed so the page cannot
@@ -434,20 +438,95 @@
   var SEASON_INTRO =
     'All events are Saturdays, with a Friday–Saturday anniversary weekend.';
   var SEASON_DATES = [
-    { mon: 'JAN', dd: '9', day: 'SAT', title: 'Open Play' },
-    { mon: 'JAN', dd: '30', day: 'SAT', title: 'Open Play' },
-    { mon: 'FEB', dd: '13', day: 'SAT', title: 'Open Play' },
-    { mon: 'FEB', dd: '27', day: 'SAT', title: 'Open Play' },
-    { mon: 'MAR', dd: '13', day: 'SAT', title: 'Open Play' },
-    { mon: 'APR', dd: '3', day: 'SAT', title: 'Open Play' },
-    { mon: 'APR', dd: '24', day: 'SAT', title: 'Open Play' },
+    {
+      mon: 'JAN',
+      dd: '9',
+      day: 'SAT',
+      title: 'Open Play',
+      time: '11:30 AM – 6:00 PM',
+      chips: ['Gates 10:00–11:00 AM, no late entry'],
+      earlyBy: 'Jan 1',
+      url: 'https://form.jotform.com/263407632050146',
+    },
+    {
+      mon: 'JAN',
+      dd: '30',
+      day: 'SAT',
+      title: 'Open Play / Night Games',
+      time: '1:45 PM – 8:00 PM',
+      chips: ['Gates 12:00–1:00 PM, no late entry'],
+      earlyBy: 'Jan 15',
+      url: 'https://form.jotform.com/263407746304154',
+    },
+    {
+      mon: 'FEB',
+      dd: '13',
+      day: 'SAT',
+      title: 'Open Play',
+      time: '11:30 AM – 6:00 PM',
+      chips: ['Gates 10:00–11:00 AM, no late entry'],
+      earlyBy: 'Feb 1',
+      url: 'https://form.jotform.com/263408345955162',
+    },
+    {
+      mon: 'FEB',
+      dd: '27',
+      day: 'SAT',
+      title: 'Open Play / Night Games',
+      time: '1:45 PM – 8:00 PM',
+      chips: ['Gates 12:00–1:00 PM, no late entry'],
+      earlyBy: 'Feb 15',
+      url: 'https://form.jotform.com/263407881594165',
+    },
+    {
+      mon: 'MAR',
+      dd: '13',
+      day: 'SAT',
+      title: 'Open Play',
+      time: '11:30 AM – 6:00 PM',
+      chips: ['Gates 10:00–11:00 AM, no late entry'],
+      earlyBy: 'Mar 1',
+      url: 'https://form.jotform.com/263408309033149',
+    },
+    {
+      mon: 'APR',
+      dd: '3',
+      day: 'SAT',
+      title: 'Open Play',
+      time: '11:30 AM – 6:00 PM',
+      chips: ['Gates 10:00–11:00 AM, no late entry'],
+      earlyBy: 'Mar 20',
+      url: 'https://form.jotform.com/263415969447168',
+    },
+    {
+      mon: 'APR',
+      dd: '24',
+      day: 'SAT',
+      title: 'Open Play',
+      time: '11:30 AM – 6:00 PM',
+      chips: ['Gates 10:00–11:00 AM, no late entry'],
+      earlyBy: 'Apr 10',
+      url: 'https://form.jotform.com/263416044487157',
+    },
     {
       mon: 'MAY',
       dd: '21–22',
       day: 'FRI–SAT',
       title: 'One-Year Anniversary',
-      note: 'Two-day event',
+      note: 'Two-day event · overnight camping',
       highlight: true,
+      schedule: [
+        { time: 'Fri 1:00 PM', label: 'Gates open' },
+        { time: 'Fri 4:00 PM', label: 'Games begin, field cold 1:00 AM' },
+        { time: 'Sat 9:00 AM', label: 'Gates open 9:00–10:00 AM' },
+        { time: 'Sat 10:30 AM', label: 'Games begin, event ends 4:00 PM' },
+      ],
+      pricing: [
+        { label: 'Both days, early bird by Apr 15', value: '$45' },
+        { label: 'Both days', value: '$55' },
+        { label: 'Saturday only', value: '$35' },
+      ],
+      url: 'https://form.jotform.com/263407715794163',
     },
   ];
 
@@ -1634,6 +1713,17 @@
     schedule();
   }
 
+  function seasonPrices(date) {
+    if (date.pricing) return date.pricing;
+    var prices = [];
+    for (var i = 0; i < PRICING.length; i++) {
+      var label = PRICING[i].label;
+      if (i === 0 && date.earlyBy) label += ' by ' + date.earlyBy;
+      prices.push({ label: label, value: PRICING[i].value });
+    }
+    return prices;
+  }
+
   function seasonRow(date) {
     var row = el('div', 'cr-event cr-season-row' + (date.highlight ? ' cr-season-hl' : ''));
 
@@ -1644,9 +1734,37 @@
     row.appendChild(when);
 
     var body = el('div');
+    if (date.time || date.chips) {
+      var chips = el('div', 'cr-chips');
+      if (date.time) chips.appendChild(el('span', 'chip chip-o', date.time));
+      var extra = date.chips || [];
+      for (var c = 0; c < extra.length; c++) chips.appendChild(el('span', 'chip', extra[c]));
+      body.appendChild(chips);
+    }
     body.appendChild(el('h3', 'cond cr-event-title', date.title));
     if (date.note) body.appendChild(el('div', 'tag cr-season-note', date.note));
+    var steps = date.schedule || [];
+    if (steps.length) {
+      var list = el('dl', 'cr-run');
+      for (var s = 0; s < steps.length; s++) {
+        list.appendChild(el('dt', null, steps[s].time));
+        list.appendChild(el('dd', null, steps[s].label));
+      }
+      body.appendChild(list);
+    }
     row.appendChild(body);
+
+    var price = el('div', 'cr-price');
+    var prices = seasonPrices(date);
+    for (var i = 0; i < prices.length; i++) {
+      price.appendChild(el('div', 'tag', prices[i].value + ' ' + prices[i].label));
+    }
+    row.appendChild(price);
+
+    var book = externalLink(date.url, 'btn cr-book');
+    book.textContent = 'Book now →';
+    book.setAttribute('aria-label', 'Book ' + date.title + ' on ' + date.mon + ' ' + date.dd);
+    row.appendChild(book);
 
     return row;
   }

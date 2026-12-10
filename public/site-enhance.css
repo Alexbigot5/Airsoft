@@ -410,8 +410,8 @@ html.cr-season-on .nav-link.on:not(.cr-nav-season)::after { display: none; }
   font-size: 18px;
 }
 
-/* .cr-event without its chips, price and Book columns. */
-.cr-event.cr-season-row { grid-template-columns: 150px 1fr; }
+/* .cr-event with a wider date column, for "21–22" and "FRI–SAT". */
+.cr-event.cr-season-row { grid-template-columns: 150px 1fr auto auto; }
 .cr-season-note { margin-top: 8px; }
 
 /* The anniversary weekend, set off in orange the way the flyer does it. */
@@ -422,7 +422,14 @@ html.cr-season-on .nav-link.on:not(.cr-nav-season)::after { display: none; }
 }
 .cr-season-hl,
 .cr-season-hl .tag,
-.cr-season-hl .gday { color: #0b0c0e; }
+.cr-season-hl .gday,
+.cr-season-hl .chip,
+.cr-season-hl .cr-run dt,
+.cr-season-hl .cr-run dd { color: #0b0c0e; }
+.cr-season-hl .chip { border-color: #0b0c0e; }
+/* An orange button would vanish into the orange row. */
+.cr-season-hl .cr-book { background: #0b0c0e; color: var(--orange); }
+.cr-season-hl .cr-book:hover { background: #1c1e22; }
 
 .cr-season-cta { margin: 40px 0 0; }
 
@@ -717,10 +724,11 @@ html.cr-season-on .nav-link.on:not(.cr-nav-season)::after { display: none; }
   .cr-party-cta { margin: 36px 0 56px; }
 
   .cr-event { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
-  /* Two columns still fit on a phone and keep each date beside its event. */
-  .cr-event.cr-season-row { grid-template-columns: 110px 1fr; }
+  .cr-event.cr-season-row { grid-template-columns: 1fr; }
   .cr-season-head { padding: 48px 0 40px; }
   .cr-price { justify-items: start; text-align: left; grid-auto-flow: column; gap: 10px; }
+  /* One price a line: the anniversary's three labels are too long to sit side by side. */
+  .cr-season-row .cr-price { grid-auto-flow: row; gap: 6px; }
   .cr-book { justify-content: center; }
 }
 

@@ -138,18 +138,12 @@
    *             the day really is priced differently -- an open play day left
    *             with its own copy of the standard prices is a second place to
    *             forget when they change.
+   *
+   * The list can be empty. The Games page and the home page's list then say
+   * so and point to the Schedule page, and the Schedule page drops its "See
+   * upcoming games" button, which would only lead back to that note.
    */
-  var EVENTS = [
-    {
-      mon: 'DEC',
-      dd: '12',
-      day: 'SAT',
-      title: 'Open Play',
-      time: '1:45 PM – 8:00 PM',
-      chips: ['Gates 12:00–1:00 PM, no late entry'],
-      url: 'https://form.jotform.com/263006034094145',
-    },
-  ];
+  var EVENTS = [];
 
   /** The open play prices, used by every game day that does not set its own. */
   var PRICING = [
@@ -399,12 +393,17 @@
   var GALLERY_INTRO =
     'Every photo is from a Coyote Ridge event.';
 
-  /* Counts what is in EVENTS, so it is rewritten whenever that list changes.
-     There is no gates line: the day's gate runs 12:00-1:00 PM for a 1:45 PM
-     start, not the 60 minutes before first call the older open play days
-     kept, and that window is on the row's own chip. */
-  var SCHEDULE_INTRO =
-    'One open play day, and everyone is welcome. Games run rain or shine.';
+  /* The Games page intro. It no longer counts the days in EVENTS, so it does
+     not need rewriting each time that list changes; the second line is for
+     when the list is empty. There is no gates line: each day's gate window is
+     on its row's own chip. */
+  var SCHEDULE_INTRO = EVENTS.length
+    ? 'Everyone is welcome, and games run rain or shine.'
+    : 'Everyone is welcome, and games run rain or shine. The 2027 dates are on the Schedule page.';
+
+  /* The row that stands in for game days when EVENTS is empty. */
+  var NO_EVENTS_TEXT = 'No game days are open for sign-up here right now.';
+  var NO_EVENTS_BUTTON = 'See the 2027 schedule →';
 
   var SCHEDULE_DISCLAIMER = 'Dates subject to change due to weather or field conditions.';
 
@@ -1465,6 +1464,17 @@
     return row;
   }
 
+  /** Shown in place of the game days when EVENTS is empty. */
+  function noEventsRow() {
+    var row = el('div', 'cr-event cr-event-empty');
+    row.appendChild(el('h3', 'cond cr-event-title', NO_EVENTS_TEXT));
+    // A button: the Schedule page is opened by the click handler further down.
+    var open = el('button', 'btn cr-open-season', NO_EVENTS_BUTTON);
+    open.type = 'button';
+    row.appendChild(open);
+    return row;
+  }
+
   /**
    * The nearest ancestor that is a plain element rather than one of the
    * bundle's own tags.
@@ -1499,6 +1509,10 @@
       seen.push(container);
       if (container.querySelector('.cr-event')) continue;
 
+      if (!EVENTS.length) {
+        container.appendChild(noEventsRow());
+        continue;
+      }
       for (var j = 0; j < EVENTS.length; j++) {
         container.appendChild(eventRow(EVENTS[j]));
       }
@@ -1787,17 +1801,21 @@
     wrap.appendChild(list);
     wrap.appendChild(el('p', 'cr-disclaimer', SCHEDULE_DISCLAIMER));
 
-    var cta = el('div', 'cr-waiver-cta corner cr-season-cta');
-    var copy = el('div');
-    copy.appendChild(el('div', 'tag tag-o', '// Event details & sign-ups'));
-    copy.appendChild(el('h3', 'cond', 'Ready to play?'));
-    cta.appendChild(copy);
-    // A button, not a link: the Games page is React state, reached by clicking
-    // its nav item (see the click handler below).
-    var games = el('button', 'btn cr-season-games', 'See upcoming games →');
-    games.type = 'button';
-    cta.appendChild(games);
-    wrap.appendChild(cta);
+    // With no game days in EVENTS, the Games page has nothing to show but a
+    // note pointing back here, so the button to it goes.
+    if (EVENTS.length) {
+      var cta = el('div', 'cr-waiver-cta corner cr-season-cta');
+      var copy = el('div');
+      copy.appendChild(el('div', 'tag tag-o', '// Event details & sign-ups'));
+      copy.appendChild(el('h3', 'cond', 'Ready to play?'));
+      cta.appendChild(copy);
+      // A button, not a link: the Games page is React state, reached by
+      // clicking its nav item (see the click handler below).
+      var games = el('button', 'btn cr-season-games', 'See upcoming games →');
+      games.type = 'button';
+      cta.appendChild(games);
+      wrap.appendChild(cta);
+    }
 
     section.appendChild(wrap);
     page.appendChild(section);
@@ -1836,7 +1854,7 @@
     var target = event.target;
     if (!target || !target.closest) return;
 
-    if (target.closest('.cr-nav-season')) {
+    if (target.closest('.cr-nav-season, .cr-open-season')) {
       event.preventDefault();
       showSeason(true);
       return;

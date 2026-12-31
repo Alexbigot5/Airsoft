@@ -463,6 +463,8 @@ html.cr-season-on .nav-link.on:not(.cr-nav-season)::after { display: none; }
 /* Not :first-of-type -- the hidden sample rows are still divs in the same
    container, so they would win it. */
 .cr-event + .cr-event { border-top: 0; }
+/* The note that stands in for game days when there are none. */
+.cr-event.cr-event-empty { grid-template-columns: 1fr auto; }
 .cr-event:hover { background: var(--panel2); }
 
 .cr-chips { display: flex; gap: 8px; margin-bottom: 8px; flex-wrap: wrap; }
@@ -725,6 +727,7 @@ html.cr-season-on .nav-link.on:not(.cr-nav-season)::after { display: none; }
 
   .cr-event { grid-template-columns: 1fr; gap: 14px; padding: 20px; }
   .cr-event.cr-season-row { grid-template-columns: 1fr; }
+  .cr-event.cr-event-empty { grid-template-columns: 1fr; justify-items: start; }
   .cr-season-head { padding: 48px 0 40px; }
   .cr-price { justify-items: start; text-align: left; grid-auto-flow: column; gap: 10px; }
   /* One price a line: the anniversary's three labels are too long to sit side by side. */
